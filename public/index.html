@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cross Rush</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 1. Landing page -->
+  <section id="landing" class="screen">
+    <div class="hero">
+      <div class="smile"></div>
+      <h1>Cross Rush</h1>
+      <p class="tag">Find the number. Stop your friend. Fill your grid first.</p>
+      <button class="btn big" id="play">Play now</button>
+    </div>
+  </section>
+
+  <!-- 2. Step 1: name -->
+  <section id="nameStep" class="screen" hidden>
+    <div class="card">
+      <small class="step">Step 1 of 2</small>
+      <h2>What's your name?</h2>
+      <input id="nameInput" maxlength="12" placeholder="Type your name" autocomplete="off">
+      <p id="nameMsg" class="msg"></p>
+      <div class="row">
+        <button class="btn ghost" id="backLanding">Back</button>
+        <button class="btn" id="next">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Step 2: create or join a room -->
+  <section id="roomStep" class="screen" hidden>
+    <div class="card">
+      <small class="step">Step 2 of 2</small>
+      <h2 id="hi">Hi!</h2>
+
+      <div id="roomForm">
+        <button class="btn" id="create">Create room</button>
+        <p>or join a friend's room</p>
+        <input id="code" maxlength="4" placeholder="CODE" autocomplete="off">
+        <p><button class="btn" id="join">Join</button></p>
+        <p id="lobbyMsg" class="msg"></p>
+        <button class="btn ghost" id="backName">Back</button>
+      </div>
+
+      <div id="codeBox" hidden>
+        <p>Share this code with your friend</p>
+        <b id="roomCodeText"></b>
+        <p>Waiting for them to join…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. The game -->
+  <div id="game" hidden>
+    <header>
+      <h1>Cross Rush</h1>
+      <p id="status">Waiting for a game…</p>
+    </header>
+
+    <main>
+      <section class="board" id="b0">
+        <h2><span class="who">You</span> <small>tap your grid or press Space</small></h2>
+        <div class="grid"></div>
+        <b class="count"></b>
+      </section>
+
+      <section id="mid">
+        <div id="target"></div>
+        <div id="pool"></div>
+      </section>
+
+      <section class="board" id="b1">
+        <h2><span class="who">Opponent</span></h2>
+        <div class="grid"></div>
+        <b class="count"></b>
+      </section>
+    </main>
+  </div>
+
+  <div id="flash">STOP!</div>
+
+  <div id="win" class="overlay" hidden>
+    <div class="card"><h2></h2><button class="btn" id="again">Play again</button></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
