@@ -1,6 +1,8 @@
 <div align="center">
 
-![Cross Rush game logo](./public/favicon.svg)
+<p align="center">
+  <img src="./public/favicon.svg" alt="Cross Rush game logo" width="96" height="96">
+</p>
 
 # Cross Rush
 
