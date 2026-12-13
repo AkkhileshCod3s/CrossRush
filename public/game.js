@@ -23,6 +23,8 @@ function beep(f, dur = .1, type = 'square', to, vol = .15, delay = 0) {
 const sfx = {
   click: () => beep(300 + Math.random() * 150, .08, 'sine', 900, .3),
   cross: () => beep(500 + Math.random() * 400, .05, 'sine', 1300, .2),
+  toss:   () => [1200, 1600, 2000, 2400].forEach((f, i) => beep(f, .08, 'sine', null, .15, i * .4)),
+  reveal: () => beep(660, .3, 'sine', 1320, .25),
   wrong: () => beep(220, .3, 'sawtooth', 70, .18),
   stop:  () => { beep(160, .35, 'sawtooth', 60, .25); beep(800, .15, 'square', 200, .12); },
   win:   () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .16, 'square', null, .15, i * .12)),
@@ -82,7 +84,8 @@ socket.on('state', d => {
   }
   pool.classList.toggle('off', mine);
   $('#target').textContent = d.target;
-  $('#status').textContent = mine ? 'Your turn: cross fast!' : `Find ${d.target} and tap it!`;
+  $('#status').textContent = mine ? 'Your turn to fill the boxes!' : `Your turn to find the number ${d.target}!`;
+  $('#status').className = mine ? 'fill' : 'find';
 
   boards.forEach((b, k) => {
     const p = k ? 1 - me : me;
@@ -125,3 +128,21 @@ onkeydown = e => {
   if (!e.repeat) socket.emit('cross');
 };
 $('#again').onclick = () => left ? location.reload() : socket.emit('again');
+
+// ---------- coin toss before every game ----------
+socket.on('toss', d => {
+  const who = d.names[d.first], coin = $('#coin');
+  $('#tossText').textContent = 'Flipping the coin…';
+  coin.textContent = '?';
+  coin.classList.remove('flip');
+  void coin.offsetWidth; // restart the animation
+  coin.classList.add('flip');
+  $('#toss').hidden = false;
+  sfx.toss();
+  setTimeout(() => {
+    coin.textContent = [...who][0].toUpperCase();
+    $('#tossText').textContent = d.first === me ? 'You go first!' : `${who} goes first!`;
+    sfx.reveal();
+  }, 1800);
+  setTimeout(() => { $('#toss').hidden = true; }, 3000);
+});

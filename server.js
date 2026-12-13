@@ -19,9 +19,11 @@ function newRound(r) {
 }
 
 function start(r) {
-  Object.assign(r, { crosses: [0, 0], crosser: 0, round: 0, winner: null, frozen: false, lock: [0, 0] });
+  Object.assign(r, { crosses: [0, 0], crosser: Math.random() < .5 ? 0 : 1, round: 0, winner: null, frozen: true, lock: [0, 0] });
   newRound(r);
   send(r);
+  io.to(r.id).emit('toss', { first: r.crosser, names: r.names });
+  setTimeout(() => { if (rooms[r.id] === r) r.frozen = false; }, 3200);
 }
 
 const send = r => io.to(r.id).emit('state', {

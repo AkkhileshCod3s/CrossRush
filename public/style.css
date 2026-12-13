@@ -260,3 +260,25 @@ main {
 }
 
 @media (max-width: 1060px) { #mid { order: -1; } }
+
+/* coin toss */
+#toss .card { perspective: 600px; }
+#coin {
+  width: 120px; height: 120px;
+  margin: 0 auto 18px;
+  display: grid; place-items: center;
+  background: var(--cyan);
+  border: var(--border);
+  border-radius: 50%;
+  box-shadow: 4px 4px 0 var(--ink);
+  font: 400 3rem 'Bungee', sans-serif;
+}
+#coin.flip { animation: flip 1.8s ease-out; }
+@keyframes flip {
+  50% { transform: translateY(-30px) rotateY(900deg); }
+  to  { transform: translateY(0) rotateY(1800deg); }
+}
+
+/* whose turn banner */
+#status.fill { background: var(--yellow); font-size: 1.3rem; }
+#status.find { background: var(--cyan); font-size: 1.3rem; }
