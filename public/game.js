@@ -21,8 +21,8 @@ function beep(f, dur = .1, type = 'square', to, vol = .15, delay = 0) {
   o.start(t); o.stop(t + dur);
 }
 const sfx = {
-  click: () => beep(500, .09, 'square', 1000),
-  cross: () => beep(600 + Math.random() * 300, .05, 'triangle', null, .12),
+  click: () => beep(300 + Math.random() * 150, .08, 'sine', 900, .3),
+  cross: () => beep(500 + Math.random() * 400, .05, 'sine', 1300, .2),
   wrong: () => beep(220, .3, 'sawtooth', 70, .18),
   stop:  () => { beep(160, .35, 'sawtooth', 60, .25); beep(800, .15, 'square', 200, .12); },
   win:   () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .16, 'square', null, .15, i * .12)),
