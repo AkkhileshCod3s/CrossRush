@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/favicon.svg" alt="Cross Rush game logo" width="104" height="104">
+![Cross Rush game logo](./public/favicon.svg)
 
 # Cross Rush
 
@@ -25,17 +25,13 @@ Cross Rush is a two-player race. One player fills their grid with Xs while the o
 
 Open the Cross Rush website and hit **Play now** to get started.
 
-<div align="center">
-  <img src="docs/step-1-open.svg" alt="Open Cross Rush and press Play now" width="100%">
-</div>
+![Open Cross Rush and press Play now](./docs/step-1-open.svg)
 
 ### 2. Enter your player name
 
 Choose a name (up to 12 characters) and press **Continue**.
 
-<div align="center">
-  <img src="docs/step-2-name.svg" alt="Enter your player name and continue" width="100%">
-</div>
+![Enter your player name and continue](./docs/step-2-name.svg)
 
 ### 3. Create a room or join a friend
 
@@ -43,17 +39,13 @@ Choose a name (up to 12 characters) and press **Continue**.
 
 **Joining a room:** enter your friend's 4-character room code and press **Join**. You can also open their invite link directly.
 
-<div align="center">
-  <img src="docs/step-3-room.svg" alt="Create a room or join with a room code" width="100%">
-</div>
+![Create a room or join with a room code](./docs/step-3-room.svg)
 
 ### 4. Race your friend
 
 The game starts after both players join. A coin toss decides who goes first.
 
-<div align="center">
-  <img src="docs/step-4-play.svg" alt="Crosser fills their grid while Finder searches the target number" width="100%">
-</div>
+![Crosser fills their grid while Finder searches the target number](./docs/step-4-play.svg)
 
 - **Crosser:** tap your grid or press `Space` to fill it with Xs.
 - **Finder:** locate the target number in the number pool and click it.
