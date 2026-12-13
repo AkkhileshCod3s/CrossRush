@@ -7,37 +7,66 @@ const server = http.createServer(app);
 const io = new Server(server);
 app.use(express.static('public'));
 
-const SQUARES = 200;
+const COOLDOWN = Number(process.env.COOLDOWN ?? 120); // ms between two crosses (tap speed limit)
+const BLUR_MS = 2000;                                  // how long the Blur power-up lasts
 const rooms = {};
+
 const clean = (n, d) => String(n || '').trim().slice(0, 12) || d;
 const makeCode = () => Math.random().toString(36).slice(2, 6).toUpperCase();
+const oneOf = (v, list, d) => list.includes(v) ? v : d;
+const shuffle = a => a.sort(() => Math.random() - .5);
 
 function newRound(r) {
-  r.pool = [...Array(100)].map((_, i) => i + 1).sort(() => Math.random() - .5);
+  r.pool = shuffle([...Array(100)].map((_, i) => i + 1));
   r.target = r.pool[Math.random() * 100 | 0];
-  r.round++;
+  r.poolV++;
+  r.roundStart = Date.now();
 }
 
-function start(r) {
-  Object.assign(r, { crosses: [0, 0], crosser: Math.random() < .5 ? 0 : 1, round: 0, winner: null, frozen: true, lock: [0, 0] });
+// a match = best of 1 / 3 / 5 games; a game = first to fill the grid
+function startMatch(r) {
+  Object.assign(r, { wins: [0, 0], game: 1, finds: 0, fastest: null, matchWinner: null, first: Math.random() < .5 ? 0 : 1 });
+  beginGame(r, true);
+}
+
+function beginGame(r, coin) {
+  Object.assign(r, {
+    crosses: [0, 0], crosser: r.first, winner: null, frozen: true, lock: [0, 0], lastCross: [0, 0],
+    power: [{ blur: 1, shuffle: 1 }, { blur: 1, shuffle: 1 }],
+  });
   newRound(r);
   send(r);
-  io.to(r.id).emit('toss', { first: r.crosser, names: r.names });
-  setTimeout(() => { if (rooms[r.id] === r) r.frozen = false; }, 3200);
+  io.to(r.id).emit('toss', { first: r.first, names: r.names, coin, game: r.game });
+  setTimeout(() => {
+    if (rooms[r.id] !== r) return;
+    r.frozen = false;
+    r.roundStart = Date.now();
+  }, coin ? 3200 : 2200);
 }
 
 const send = r => io.to(r.id).emit('state', {
-  crosses: r.crosses, crosser: r.crosser, target: r.target,
-  pool: r.pool, round: r.round, winner: r.winner, names: r.names
+  crosses: r.crosses, crosser: r.crosser, target: r.target, pool: r.pool, poolV: r.poolV,
+  winner: r.winner, matchWinner: r.matchWinner, names: r.names,
+  squares: r.opts.squares, bestOf: r.opts.bestOf, difficulty: r.opts.difficulty,
+  wins: r.wins, game: r.game, power: r.power,
+  stats: { finds: r.finds, fastest: r.fastest },
 });
 
 io.on('connection', sock => {
   let r, me;
   const live = () => r && r.players.length === 2 && r.winner === null && !r.frozen;
 
-  sock.on('create', name => {
+  sock.on('create', (name, o) => {
+    o = o || {};
     let id; do id = makeCode(); while (rooms[id]);
-    r = rooms[id] = { id, players: [sock.id], names: [clean(name, 'Player 1')] };
+    r = rooms[id] = {
+      id, poolV: 0, players: [sock.id], names: [clean(name, 'Player 1')],
+      opts: {
+        squares: oneOf(+o.squares, [100, 200], 200),
+        bestOf: oneOf(+o.bestOf, [1, 3, 5], 3),
+        difficulty: oneOf(o.difficulty, ['easy', 'normal', 'hard'], 'normal'),
+      },
+    };
     me = 0;
     sock.join(id);
     sock.emit('joined', { id, me });
@@ -51,12 +80,18 @@ io.on('connection', sock => {
     r.names.push(clean(name, 'Player 2'));
     sock.join(r.id);
     sock.emit('joined', { id: r.id, me });
-    start(r);
+    startMatch(r);
   });
 
   sock.on('cross', () => {
     if (!live() || r.crosser !== me) return;
-    if (++r.crosses[me] === SQUARES) r.winner = me;
+    const now = Date.now();
+    if (now - r.lastCross[me] < COOLDOWN) return; // tap speed limit
+    r.lastCross[me] = now;
+    if (++r.crosses[me] >= r.opts.squares) {
+      r.winner = me;
+      if (++r.wins[me] >= Math.ceil(r.opts.bestOf / 2)) r.matchWinner = me;
+    }
     send(r);
   });
 
@@ -66,8 +101,11 @@ io.on('connection', sock => {
       r.lock[me] = Date.now() + 1000;
       return sock.emit('wrong');
     }
+    const time = Math.round((Date.now() - r.roundStart) / 100) / 10;
+    r.finds++;
+    if (!r.fastest || time < r.fastest.time) r.fastest = { by: me, time };
     r.frozen = true;
-    io.to(r.id).emit('stop');
+    io.to(r.id).emit('stop', { by: me, time });
     setTimeout(() => {
       if (rooms[r.id] !== r) return;
       r.crosser = 1 - r.crosser;
@@ -77,6 +115,19 @@ io.on('connection', sock => {
     }, 1200);
   });
 
+  // power-ups: only the player who is crossing can use them, 1 of each per game
+  sock.on('power', type => {
+    if (!live() || r.crosser !== me || !['blur', 'shuffle'].includes(type) || !r.power[me][type]) return;
+    r.power[me][type]--;
+    if (type === 'shuffle') {
+      shuffle(r.pool);
+      r.poolV++;
+    } else {
+      io.to(r.id).emit('fx', { type: 'blur', ms: BLUR_MS, to: 1 - me });
+    }
+    send(r);
+  });
+
   sock.on('leave', () => {
     if (!r || r.players.length > 1) return; // only a host still waiting alone can cancel
     sock.leave(r.id);
@@ -84,7 +135,13 @@ io.on('connection', sock => {
     r = me = undefined;
   });
 
-  sock.on('again', () => { if (r && r.winner !== null) start(r); });
+  sock.on('again', () => {
+    if (!r || r.winner === null) return;
+    if (r.matchWinner !== null) return startMatch(r); // match over: brand new match
+    r.game++;
+    r.first = 1 - r.first; // the player who crossed second last game goes first now
+    beginGame(r, false);
+  });
 
   sock.on('disconnect', () => {
     if (!r) return;

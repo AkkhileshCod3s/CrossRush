@@ -9,6 +9,8 @@
 </head>
 <body>
 
+  <button id="mute" class="mute" aria-label="Sound on or off">🔊</button>
+
   <!-- 1. Landing page -->
   <section id="landing" class="screen">
     <div class="hero">
@@ -40,20 +42,44 @@
       <h2 id="hi">Hi!</h2>
 
       <div id="roomForm">
+        <div class="settings">
+          <label>Grid
+            <select id="optSquares">
+              <option value="100">100 squares</option>
+              <option value="200" selected>200 squares</option>
+            </select>
+          </label>
+          <label>Match
+            <select id="optBest">
+              <option value="1">Single game</option>
+              <option value="3" selected>Best of 3</option>
+              <option value="5">Best of 5</option>
+            </select>
+          </label>
+          <label>Difficulty
+            <select id="optDiff">
+              <option value="easy">Easy</option>
+              <option value="normal" selected>Normal</option>
+              <option value="hard">Hard</option>
+            </select>
+          </label>
+        </div>
         <button class="btn" id="create">Create room</button>
         <p>or join a friend's room</p>
         <input id="code" maxlength="4" placeholder="CODE" autocomplete="off">
         <p><button class="btn" id="join">Join</button></p>
-        <p id="lobbyMsg" class="msg"></p>
         <button class="btn ghost" id="backName">Back</button>
       </div>
 
       <div id="codeBox" hidden>
         <p>Share this code with your friend</p>
         <b id="roomCodeText"></b>
+        <p><button class="btn" id="shareLink">Share invite link</button></p>
         <p>Waiting for them to join…</p>
         <button class="btn ghost" id="cancelRoom">Cancel room</button>
       </div>
+
+      <p id="lobbyMsg" class="msg"></p>
     </div>
   </section>
 
@@ -62,6 +88,7 @@
     <header>
       <h1>Cross Rush</h1>
       <p id="status">Waiting for a game…</p>
+      <p id="info"></p>
     </header>
 
     <main>
@@ -69,6 +96,11 @@
         <h2><span class="who">You</span> <small>tap your grid or press Space</small></h2>
         <div class="grid"></div>
         <b class="count"></b>
+        <div class="powers">
+          <button class="btn mini" id="pBlur" title="Blurs your opponent's number pool for 2 seconds">Blur <span id="nBlur">1</span></button>
+          <button class="btn mini" id="pShuffle" title="Reshuffles the number pool">Shuffle <span id="nShuffle">1</span></button>
+        </div>
+        <small class="hint">Power-ups (1 each per game) work while you fill boxes</small>
       </section>
 
       <section id="mid">
@@ -84,7 +116,7 @@
     </main>
   </div>
 
-  <div id="flash">STOP!</div>
+  <div id="flash"><div><b>STOP!</b><span id="flashInfo"></span></div></div>
 
   <div id="toss" class="overlay" hidden>
     <div class="card">
@@ -94,7 +126,12 @@
   </div>
 
   <div id="win" class="overlay" hidden>
-    <div class="card"><h2></h2><button class="btn" id="again">Play again</button></div>
+    <div class="card">
+      <h2></h2>
+      <p id="score"></p>
+      <p id="summary"></p>
+      <button class="btn" id="again">Next game</button>
+    </div>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
