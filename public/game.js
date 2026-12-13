@@ -9,7 +9,10 @@ const DIFF = { easy: [0, 1, 1], normal: [12, .85, 1.25], hard: [35, .6, 1.4] };
 
 // ---------- sound effects (synthesized, no audio files) + mute ----------
 try { muted = localStorage.getItem('muted') === '1'; } catch (e) {}
-const showMute = () => $('#mute').textContent = muted ? '🔇' : '🔊';
+const showMute = () => {
+  $('#mute').classList.toggle('off', muted);
+  $('#mute').setAttribute('aria-pressed', muted);
+};
 showMute();
 $('#mute').onclick = () => {
   muted = !muted;
@@ -70,10 +73,19 @@ $('#backName').onclick = () => go('nameStep');
 $('#nameInput').onkeydown = e => { if (e.key === 'Enter') $('#next').click(); };
 $('#code').onkeydown = e => { if (e.key === 'Enter') $('#join').click(); };
 
+// room settings: tap a chip to choose it
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+  c.parentElement.querySelectorAll('.chip').forEach(x => {
+    x.classList.toggle('on', x === c);
+    x.setAttribute('aria-pressed', x === c);
+  });
+});
+const opt = k => $(`.opt[data-key="${k}"] .chip.on`).dataset.v;
+
 $('#create').onclick = () => socket.emit('create', playerName(), {
-  squares: +$('#optSquares').value,
-  bestOf: +$('#optBest').value,
-  difficulty: $('#optDiff').value,
+  squares: +opt('squares'),
+  bestOf: +opt('best'),
+  difficulty: opt('diff'),
 });
 $('#join').onclick = () => socket.emit('join', $('#code').value, playerName());
 $('#cancelRoom').onclick = () => {
@@ -123,7 +135,12 @@ socket.on('state', d => {
 
   if (d.squares !== gridN) {
     gridN = d.squares;
-    boards.forEach(b => $('.grid', b).innerHTML = '<i></i>'.repeat(gridN));
+    boards.forEach(b => {
+      const g = $('.grid', b);
+      g.style.setProperty('--cols', gridN > 200 ? 20 : 10); // 500 squares = 20 columns so the board stays compact
+      g.classList.toggle('dense', gridN > 200);
+      g.innerHTML = '<i></i>'.repeat(gridN);
+    });
   }
   if (d.crosses[me] > myCount) sfx.cross();
   myCount = d.crosses[me];

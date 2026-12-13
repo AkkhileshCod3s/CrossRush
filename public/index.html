@@ -9,7 +9,13 @@
 </head>
 <body>
 
-  <button id="mute" class="mute" aria-label="Sound on or off">🔊</button>
+  <button id="mute" class="mute" aria-label="Sound on or off" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+      <path class="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19.5 6a9 9 0 0 1 0 12"/>
+      <path class="slash" d="M17 9.5l5 5M22 9.5l-5 5"/>
+    </svg>
+  </button>
 
   <!-- 1. Landing page -->
   <section id="landing" class="screen">
@@ -43,40 +49,50 @@
 
       <div id="roomForm">
         <div class="settings">
-          <label>Grid
-            <select id="optSquares">
-              <option value="100">100 squares</option>
-              <option value="200" selected>200 squares</option>
-            </select>
-          </label>
-          <label>Match
-            <select id="optBest">
-              <option value="1">Single game</option>
-              <option value="3" selected>Best of 3</option>
-              <option value="5">Best of 5</option>
-            </select>
-          </label>
-          <label>Difficulty
-            <select id="optDiff">
-              <option value="easy">Easy</option>
-              <option value="normal" selected>Normal</option>
-              <option value="hard">Hard</option>
-            </select>
-          </label>
+          <div class="opt" data-key="squares">
+            <span class="opt-label">Grid size</span>
+            <div class="chips">
+              <button type="button" class="chip" data-v="100">100</button>
+              <button type="button" class="chip on" data-v="200">200</button>
+              <button type="button" class="chip" data-v="500">500</button>
+            </div>
+          </div>
+          <div class="opt" data-key="best">
+            <span class="opt-label">Match</span>
+            <div class="chips">
+              <button type="button" class="chip" data-v="1">1 game</button>
+              <button type="button" class="chip on" data-v="3">Best of 3</button>
+              <button type="button" class="chip" data-v="5">Best of 5</button>
+            </div>
+          </div>
+          <div class="opt" data-key="diff">
+            <span class="opt-label">Difficulty</span>
+            <div class="chips">
+              <button type="button" class="chip" data-v="easy">Easy</button>
+              <button type="button" class="chip on" data-v="normal">Normal</button>
+              <button type="button" class="chip" data-v="hard">Hard</button>
+            </div>
+          </div>
         </div>
-        <button class="btn" id="create">Create room</button>
-        <p>or join a friend's room</p>
-        <input id="code" maxlength="4" placeholder="CODE" autocomplete="off">
-        <p><button class="btn" id="join">Join</button></p>
-        <button class="btn ghost" id="backName">Back</button>
+
+        <button class="btn wide" id="create">Create room</button>
+
+        <div class="or"><span>or join a friend</span></div>
+
+        <div class="join-row">
+          <input id="code" maxlength="4" placeholder="CODE" autocomplete="off">
+          <button class="btn" id="join">Join</button>
+        </div>
+
+        <button class="btn ghost small" id="backName">Back</button>
       </div>
 
       <div id="codeBox" hidden>
         <p>Share this code with your friend</p>
         <b id="roomCodeText"></b>
-        <p><button class="btn" id="shareLink">Share invite link</button></p>
+        <button class="btn wide" id="shareLink">Share invite link</button>
         <p>Waiting for them to join…</p>
-        <button class="btn ghost" id="cancelRoom">Cancel room</button>
+        <button class="btn ghost small" id="cancelRoom">Cancel room</button>
       </div>
 
       <p id="lobbyMsg" class="msg"></p>

@@ -63,7 +63,7 @@ input {
   -webkit-user-select: text;
 }
 input::placeholder { color: #777; -webkit-text-fill-color: #777; }
-#code { text-transform: uppercase; max-width: 140px; }
+#code { flex: 1; min-width: 0; max-width: none; text-transform: uppercase; letter-spacing: .25em; }
 
 button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
@@ -146,7 +146,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
   font-weight: 700;
 }
 .msg { min-height: 1.4em; color: #c0003c; }
-.row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.row { display: flex; gap: 12px; justify-content: center; }
+.row .btn { flex: 1; }
 
 #roomCodeText {
   display: block;
@@ -190,7 +191,7 @@ main {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
+  grid-template-columns: repeat(var(--cols, 10), 1fr);
   gap: 2px;
   padding: 2px;
   background: var(--ink);
@@ -201,6 +202,7 @@ main {
 .grid i { aspect-ratio: 1; background: #fff; display: grid; place-items: center; }
 .grid i.x { background: var(--pink); }
 .grid i.x::after { content: '✕'; font-size: .8rem; font-weight: 700; }
+.grid.dense i.x::after { font-size: .5rem; }
 
 .count { display: block; margin-top: 10px; font: 400 1.6rem 'Bungee', sans-serif; text-align: right; }
 
@@ -294,31 +296,63 @@ main {
 #status.fill { background: var(--yellow); font-size: 1.3rem; }
 #status.find { background: var(--cyan); font-size: 1.3rem; }
 
-/* mute button */
+/* mute button (speaker icon, themed) */
 .mute {
   position: fixed; top: 12px; right: 12px; z-index: 100;
-  width: 46px; height: 46px;
-  background: #fff;
+  width: 48px; height: 48px;
+  display: grid; place-items: center;
+  background: var(--cyan);
+  color: var(--ink);
   border: var(--border);
   border-radius: 50%;
   box-shadow: 3px 3px 0 var(--ink);
-  font-size: 1.3rem;
   cursor: pointer;
+  transition: background .15s;
 }
+.mute:hover { background: var(--yellow); }
 .mute:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.mute.off { background: #fff; }
+.mute:not(.off) .slash, .mute.off .waves { display: none; }
 
-/* room settings (grid, match, difficulty) */
-.settings { display: grid; gap: 10px; margin-bottom: 18px; }
-.settings label { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 700; }
-select {
-  padding: 8px 14px;
+/* room settings: tap-to-choose chips (instead of dropdowns) */
+.settings {
+  display: grid; gap: 14px;
+  margin-bottom: 18px;
+  padding: 14px;
   background: #fff;
-  color: #111;
   border: var(--border);
-  border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--ink);
-  font: 700 .95rem 'Space Grotesk', sans-serif;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--ink);
+  text-align: left;
 }
+.opt-label { display: block; margin-bottom: 6px; font: 400 .8rem 'Bungee', sans-serif; letter-spacing: .04em; }
+.chips { display: flex; gap: 8px; }
+.chip {
+  flex: 1;
+  padding: 8px 6px;
+  background: var(--lilac);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font: 700 .85rem 'Space Grotesk', sans-serif;
+  cursor: pointer;
+  transition: transform .1s, background .1s;
+}
+.chip:hover { background: var(--yellow); }
+.chip.on { background: var(--cyan); box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
+
+/* buttons + layout inside the cards */
+.btn.wide { width: 100%; }
+.btn.small { padding: 8px 22px; font-size: .9rem; }
+.or {
+  display: flex; align-items: center; gap: 12px;
+  margin: 18px 0 14px;
+  font-weight: 700;
+}
+.or::before, .or::after { content: ''; flex: 1; height: 3px; background: var(--ink); border-radius: 2px; }
+.join-row { display: flex; gap: 10px; margin-bottom: 18px; }
+.join-row .btn { flex: 0 0 auto; }
+#codeBox .btn.wide { margin-bottom: 4px; }
 
 /* scoreboard line + power-ups */
 #info {
@@ -339,3 +373,11 @@ select {
 #score { font: 400 1.3rem 'Bungee', sans-serif; }
 #summary { white-space: pre-line; }
 .btn:disabled:hover { background: #fff; }
+
+/* small phones */
+.chip { white-space: nowrap; }
+@media (max-width: 420px) {
+  .card { padding: 22px 18px; }
+  .chip { font-size: .75rem; padding: 8px 2px; }
+  .card h2 { font-size: 1.6rem; }
+}

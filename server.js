@@ -62,7 +62,7 @@ io.on('connection', sock => {
     r = rooms[id] = {
       id, poolV: 0, players: [sock.id], names: [clean(name, 'Player 1')],
       opts: {
-        squares: oneOf(+o.squares, [100, 200], 200),
+        squares: oneOf(+o.squares, [100, 200, 500], 200),
         bestOf: oneOf(+o.bestOf, [1, 3, 5], 3),
         difficulty: oneOf(o.difficulty, ['easy', 'normal', 'hard'], 'normal'),
       },
