@@ -15,6 +15,12 @@ const clean = (n, d) => String(n || '').trim().slice(0, 12) || d;
 const makeCode = () => Math.random().toString(36).slice(2, 6).toUpperCase();
 const oneOf = (v, list, d) => list.includes(v) ? v : d;
 const shuffle = a => a.sort(() => Math.random() - .5);
+// a player's look: avatar 0-5 and colour 0-5 (the drawings live in the browser)
+const num = v => (v === undefined || v === null || v === '') ? NaN : +v;
+const lookOf = (l, d) => ({
+  avatar: oneOf(num(l && l.avatar), [0, 1, 2, 3, 4, 5], 0),
+  color: oneOf(num(l && l.color), [0, 1, 2, 3, 4, 5], d),
+});
 
 function newRound(r) {
   r.pool = shuffle([...Array(100)].map((_, i) => i + 1));
@@ -46,7 +52,7 @@ function beginGame(r, coin) {
 
 const send = r => io.to(r.id).emit('state', {
   crosses: r.crosses, crosser: r.crosser, target: r.target, pool: r.pool, poolV: r.poolV,
-  winner: r.winner, matchWinner: r.matchWinner, names: r.names,
+  winner: r.winner, matchWinner: r.matchWinner, names: r.names, looks: r.looks,
   squares: r.opts.squares, bestOf: r.opts.bestOf, difficulty: r.opts.difficulty,
   wins: r.wins, game: r.game, power: r.power,
   stats: { finds: r.finds, fastest: r.fastest },
@@ -56,11 +62,11 @@ io.on('connection', sock => {
   let r, me;
   const live = () => r && r.players.length === 2 && r.winner === null && !r.frozen;
 
-  sock.on('create', (name, o) => {
+  sock.on('create', (name, o, look) => {
     o = o || {};
     let id; do id = makeCode(); while (rooms[id]);
     r = rooms[id] = {
-      id, poolV: 0, players: [sock.id], names: [clean(name, 'Player 1')],
+      id, poolV: 0, players: [sock.id], names: [clean(name, 'Player 1')], looks: [lookOf(look, 0)],
       opts: {
         squares: oneOf(+o.squares, [100, 200, 500], 200),
         bestOf: oneOf(+o.bestOf, [1, 3, 5], 3),
@@ -72,12 +78,13 @@ io.on('connection', sock => {
     sock.emit('joined', { id, me });
   });
 
-  sock.on('join', (raw, name) => {
+  sock.on('join', (raw, name, look) => {
     const x = rooms[String(raw).toUpperCase().trim()];
     if (!x || x.players.length > 1) return sock.emit('err', 'Room not found or already full');
     r = x; me = 1;
     r.players.push(sock.id);
     r.names.push(clean(name, 'Player 2'));
+    r.looks.push(lookOf(look, 1));
     sock.join(r.id);
     sock.emit('joined', { id: r.id, me });
     startMatch(r);

@@ -2,21 +2,42 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Cross Rush</title>
+  <meta name="theme-color" content="#ffc4d6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cross Rush">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@500;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script>try{var t=JSON.parse(localStorage.getItem('crossrush:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 
-  <button id="mute" class="mute" aria-label="Sound on or off" aria-pressed="false">
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
-      <path class="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19.5 6a9 9 0 0 1 0 12"/>
-      <path class="slash" d="M17 9.5l5 5M22 9.5l-5 5"/>
-    </svg>
-  </button>
+  <!-- top-right tools: theme, stats, sound -->
+  <div class="tools">
+    <button id="themeBtn" class="tool" aria-label="Change theme" title="Change theme">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3a9 9 0 1 0 0 18c1.5 0 2.1-1.1 1.6-2.3-.5-1.2.2-2.4 1.6-2.4H17a4 4 0 0 0 4-4c0-5-4-9.3-9-9.3z"/>
+        <circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/>
+      </svg>
+    </button>
+    <button id="statsBtn" class="tool" aria-label="Stats and badges" title="Stats and badges">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9.5 18h5"/>
+      </svg>
+    </button>
+    <button id="mute" class="tool mute" aria-label="Sound on or off" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+        <path class="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19.5 6a9 9 0 0 1 0 12"/>
+        <path class="slash" d="M17 9.5l5 5M22 9.5l-5 5"/>
+      </svg>
+    </button>
+  </div>
 
   <!-- 1. Landing page -->
   <section id="landing" class="screen">
@@ -25,16 +46,25 @@
       <h1>Cross Rush</h1>
       <p class="tag">Find the number. Stop your friend. Fill your grid first.</p>
       <button class="btn big" id="play">Play now</button>
+      <button class="btn ghost small" id="install" hidden>Install app</button>
     </div>
   </section>
 
-  <!-- 2. Step 1: name -->
+  <!-- 2. Step 1: name + character -->
   <section id="nameStep" class="screen" hidden>
     <div class="card">
       <small class="step">Step 1 of 2</small>
       <h2>What's your name?</h2>
       <input id="nameInput" maxlength="12" placeholder="Type your name" autocomplete="off">
       <p id="nameMsg" class="msg"></p>
+
+      <div class="look">
+        <span class="opt-label">Pick your character</span>
+        <div id="avatars" class="avatars"></div>
+        <span class="opt-label">Pick your colour</span>
+        <div id="swatches" class="swatches"></div>
+      </div>
+
       <div class="row">
         <button class="btn ghost" id="backLanding">Back</button>
         <button class="btn" id="next">Continue</button>
@@ -110,7 +140,10 @@
 
     <main>
       <section class="board" id="b0">
-        <h2><span class="who">You</span> <small>tap your grid or press Space</small></h2>
+        <h2>
+          <span class="av"></span>
+          <span class="head"><span class="who">You</span><small>tap your grid or press Space</small></span>
+        </h2>
         <div class="grid"></div>
         <b class="count"></b>
         <div class="powers">
@@ -126,7 +159,10 @@
       </section>
 
       <section class="board" id="b1">
-        <h2><span class="who">Opponent</span></h2>
+        <h2>
+          <span class="av"></span>
+          <span class="head"><span class="who">Opponent</span></span>
+        </h2>
         <div class="grid"></div>
         <b class="count"></b>
       </section>
@@ -144,12 +180,29 @@
 
   <div id="win" class="overlay" hidden>
     <div class="card">
+      <div id="winAv" class="winav"></div>
       <h2></h2>
       <p id="score"></p>
       <p id="summary"></p>
       <button class="btn" id="again">Next game</button>
     </div>
   </div>
+
+  <!-- stats + badges (saved in this browser) -->
+  <div id="stats" class="overlay" hidden>
+    <div class="card wide-card">
+      <h2>Your stats</h2>
+      <div id="statGrid"></div>
+      <h3 id="badgeTitle">Badges</h3>
+      <div id="badgeGrid"></div>
+      <div class="row">
+        <button class="btn ghost small" id="statsReset">Reset</button>
+        <button class="btn small" id="statsClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="game.js"></script>
