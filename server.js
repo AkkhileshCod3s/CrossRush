@@ -77,6 +77,13 @@ io.on('connection', sock => {
     }, 1200);
   });
 
+  sock.on('leave', () => {
+    if (!r || r.players.length > 1) return; // only a host still waiting alone can cancel
+    sock.leave(r.id);
+    delete rooms[r.id];
+    r = me = undefined;
+  });
+
   sock.on('again', () => { if (r && r.winner !== null) start(r); });
 
   sock.on('disconnect', () => {

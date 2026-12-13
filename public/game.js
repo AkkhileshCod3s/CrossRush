@@ -56,6 +56,12 @@ $('#code').onkeydown = e => { if (e.key === 'Enter') $('#join').click(); };
 
 $('#create').onclick = () => socket.emit('create', playerName());
 $('#join').onclick = () => socket.emit('join', $('#code').value, playerName());
+$('#cancelRoom').onclick = () => {
+  socket.emit('leave');
+  $('#codeBox').hidden = true;
+  $('#roomForm').hidden = false;
+  $('#lobbyMsg').textContent = '';
+};
 
 socket.on('joined', d => {
   me = d.me;
