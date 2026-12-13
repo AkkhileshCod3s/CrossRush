@@ -1,7 +1,7 @@
 <div align="center">
 
 <p align="center">
-  <img src="./public/favicon.svg" alt="Cross Rush game logo" width="96" height="96">
+  <img src="./public/favicon.svg" alt="Cross Rush game logo" width="88" height="88">
 </p>
 
 # Cross Rush
@@ -15,44 +15,58 @@ A real-time, two-player browser game of quick eyes, quick taps, and friendly com
 [![Socket.IO](https://img.shields.io/badge/Socket.IO-4.x-010101?style=flat-square&logo=socketdotio&logoColor=white)](https://socket.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
+[**Play Cross Rush ↗**](https://crossrush.onrender.com)
+
 </div>
 
 ---
 
 ## 🎮 How to play
 
-Cross Rush is a two-player race. One player fills their grid with Xs while the other searches a shuffled number pool for the target. Find the target to stop the current turn and switch roles. The first player to fill their grid wins!
+Cross Rush is a fast-paced, two-player race. One player fills their grid with Xs while the other searches a shuffled number pool for the target. Find the target to stop the current turn and switch roles. The first player to fill their grid wins!
 
 ### 1. Open the game
 
-Open the Cross Rush website and hit **Play now** to get started.
+Visit [Cross Rush](https://crossrush.onrender.com) and press **Play now**.
 
-![Open Cross Rush and press Play now](./docs/step-1-open.svg)
+<p align="center">
+  <img src="./docs/step-1-open.png" alt="Cross Rush landing screen with Play Now button" width="720">
+</p>
 
 ### 2. Enter your player name
 
-Choose a name (up to 12 characters) and press **Continue**.
+Enter a player name (up to 12 characters), then press **Continue**.
 
-![Enter your player name and continue](./docs/step-2-name.svg)
+<p align="center">
+  <img src="./docs/step-2-name.png" alt="Player name entry screen" width="720">
+</p>
 
 ### 3. Create a room or join a friend
 
-**Creating a room:** choose your grid size (100, 200, or 500 squares), match format (Single game, Best of 3, or Best of 5), and difficulty (Easy, Normal, or Hard). Then press **Create room** and share the room code or invite link.
+**Create a room:** choose your preferred grid size, match format, and difficulty. Press **Create room** to generate a room. Share the room code or invite link with your friend.
 
-**Joining a room:** enter your friend's 4-character room code and press **Join**. You can also open their invite link directly.
+- **Grid size:** 100, 200, or 500 squares.
+- **Match:** 1 game, Best of 3, or Best of 5.
+- **Difficulty:** Easy, Normal, or Hard.
 
-![Create a room or join with a room code](./docs/step-3-room.svg)
+**Join a room:** enter your friend's 4-character room code and press **Join**. You can also open their invite link directly.
+
+<p align="center">
+  <img src="./docs/step-3-room.png" alt="Room settings and join-by-code screen" width="720">
+</p>
 
 ### 4. Race your friend
 
-The game starts after both players join. A coin toss decides who goes first.
+Once both players join, the game begins. The two roles work against each other:
 
-![Crosser fills their grid while Finder searches the target number](./docs/step-4-play.svg)
-
-- **Crosser:** tap your grid or press `Space` to fill it with Xs.
-- **Finder:** locate the target number in the number pool and click it.
-- **Found it?** The round stops and the roles switch.
+- **Crosser:** tap your grid or press `Space` to fill squares with Xs.
+- **Finder:** locate the target number in the shuffled number pool and click it.
+- **Found it?** The current turn ends and the roles switch.
 - **Wrong number?** Your picks are locked for one second, so choose carefully.
+
+<p align="center">
+  <img src="./docs/step-4-play.png" alt="Cross Rush gameplay with two grids and a shuffled number pool" width="760">
+</p>
 
 ### Power-ups
 
@@ -71,23 +85,20 @@ The game also includes arcade-style sound effects and a mute toggle.
 
 - Private two-player rooms with 4-character codes and shareable invite links.
 - Real-time multiplayer updates powered by Socket.IO.
-- Grid sizes: 100, 200, or 500 squares.
-- Match formats: Single game, Best of 3, or Best of 5.
-- Difficulty settings: Easy, Normal, and Hard.
+- Three grid sizes: 100, 200, or 500 squares.
+- Three match formats: 1 game, Best of 3, or Best of 5.
+- Three difficulty settings: Easy, Normal, and Hard.
 - Blur and Shuffle power-ups.
-- Responsive browser interface and synthesized arcade sound effects.
-
----
+- Responsive browser interface.
+- Arcade-style synthesized sound effects with a mute toggle.
 
 ## 🧰 Tech stack
 
-- **Node.js** — JavaScript runtime
-- **Express** — serves the game files
-- **Socket.IO** — real-time multiplayer communication
-- **HTML, CSS, JavaScript** — frontend and game interface
-- **Web Audio API** — arcade-style sound effects
-
----
+- **Node.js** — JavaScript runtime.
+- **Express** — serves the game files.
+- **Socket.IO** — real-time multiplayer communication.
+- **HTML, CSS, JavaScript** — frontend and game interface.
+- **Web Audio API** — arcade-style sound effects.
 
 ## 📁 Project structure
 
@@ -117,11 +128,9 @@ CrossRush/
 ### 1. Clone the repository
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/AkkhileshCod3s/CrossRush.git
 cd CrossRush
 ```
-
-Replace `<your-repository-url>` with your GitHub repository URL.
 
 ### 2. Install dependencies
 
@@ -152,11 +161,13 @@ To test multiplayer, open the same local address in a second browser window or o
 The server uses port `3000` by default. You can change it with the `PORT` environment variable.
 
 **macOS / Linux**
+
 ```bash
 PORT=8080 npm start
 ```
 
 **Windows PowerShell**
+
 ```powershell
 $env:PORT=8080
 npm start
